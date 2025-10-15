@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Document Verification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Document Type Selection */
+        .document-type-section {
+            padding: 3rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #1a2a6c;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            color: #555;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .document-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .document-type-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .document-type-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-color: var(--primary);
+        }
+
+        .document-type-card.selected {
+            border-color: var(--primary);
+            background: #f0f5ff;
+            transform: scale(1.05);
+        }
+
+        .document-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .document-type-card h3 {
+            margin-bottom: 1rem;
+            color: #1a2a6c;
+        }
+
+        .document-type-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Verification System */
+        .verification-system {
+            display: none;
+            padding: 20px;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 15px;
+            flex: 1;
+            min-width: 200px;
+            max-width: 250px;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #555;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+
+        .analysis-section {
+            flex: 2;
+            min-width: 300px;
+            padding: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed #1a2a6c;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        .upload-area:hover {
+            background-color: #e9ecef;
+            transform: translateY(-5px);
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            color: #1a2a6c;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1a2a6c;
+            color: #1a2a6c;
+        }
+
+        .document-preview {
+            width: 100%;
+            max-height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+            object-fit: contain;
+        }
+
+        .preview-container {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .preview-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1a2a6c;
+        }
+
+        .analysis-result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .authentic {
+            background: linear-gradient(to right, #e8f5e9, #c8e6c9);
+            border: 2px solid #4caf50;
+        }
+
+        .fake {
+            background: linear-gradient(to right, #ffebee, #ffcdd2);
+            border: 2px solid #f44336;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .authentic .result-title {
+            color: #2e7d32;
+        }
+
+        .fake .result-title {
+            color: #c62828;
+        }
+
+        .result-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            width: 0%;
+            transition: width 1s;
+            border-radius: 6px;
+        }
+
+        .comparison {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .comparison-item {
+            flex: 1;
+            min-width: 250px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1a2a6c;
+            text-align: center;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: #1a2a6c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f8f9fa;
+        }
+
+        .back-button {
+            background: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1a2a6c;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .activity-list {
+            list-style-type: none;
+        }
+
+        .activity-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #1a2a6c;
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        /* OCR Results */
+        .ocr-results {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .ocr-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .ocr-table th, .ocr-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .ocr-table th {
+            background-color: #f8f9fa;
+            color: #1a2a6c;
+        }
+
+        .ocr-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Verification History */
+        .verification-history {
+            display: none;
+            padding: 20px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table th {
+            background-color: #f8f9fa;
+            color: #1a2a6c;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-authentic {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-fake {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            padding: 0 20px;
+        }
+
+        .nav-tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            border-bottom-color: #1a2a6c;
+            color: #1a2a6c;
+            font-weight: bold;
+        }
+
+        .nav-tab:hover {
+            background-color: #e9ecef;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .upload-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .steps {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .step {
+                margin: 10px 0;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .nav-tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced Document Verification System</h1>
+            <p class="subtitle">Aadhar Card, PAN Card, Marksheet, Passport, Voter ID aur bhi sabhi documents verify karein</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="documentType">Document Selection</div>
+            <div class="nav-tab" data-tab="dashboard">Dashboard</div>
+            <div class="nav-tab" data-tab="verificationHistory">Verification History</div>
+        </div>
+
+        <!-- Document Type Selection -->
+        <section class="document-type-section" id="documentType">
+            <div class="section-title">
+                <h2>Document Type Select Karein</h2>
+                <p>Konsa document verify karna hai, uss type ko select karein</p>
+            </div>
+            <div class="document-types-grid" id="documentTypeContainer">
+                <div class="document-type-card" data-type="aadhaar">
+                    <div class="document-icon"><i class="fas fa-id-card"></i></div>
+                    <h3>Aadhaar Card</h3>
+                    <p>UIDAI Aadhaar card verification</p>
+                </div>
+                <div class="document-type-card" data-type="pan">
+                    <div class="document-icon"><i class="fas fa-credit-card"></i></div>
+                    <h3>PAN Card</h3>
+                    <p>Income Tax PAN card verification</p>
+                </div>
+                <div class="document-type-card" data-type="marksheet10">
+                    <div class="document-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h3>10th Marksheet</h3>
+                    <p>High School marksheet verification</p>
+                </div>
+                <div class="document-type-card" data-type="marksheet12">
+                    <div class="document-icon"><i class="fas fa-user-graduate"></i></div>
+                    <h3>12th Marksheet</h3>
+                    <p>Intermediate marksheet verification</p>
+                </div>
+                <div class="document-type-card" data-type="driving">
+                    <div class="document-icon"><i class="fas fa-id-card-alt"></i></div>
+                    <h3>Driving Licence</h3>
+                    <p>Driving licence verification</p>
+                </div>
+                <div class="document-type-card" data-type="passport">
+                    <div class="document-icon"><i class="fas fa-passport"></i></div>
+                    <h3>Passport</h3>
+                    <p>Passport verification</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section class="dashboard" id="dashboard">
+            <div class="dashboard-header">
+                <h2>Verification Dashboard</h2>
+                <p>Overview of your document verification activities</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalVerifications">0</div>
+                    <div class="stat-label">Total Verifications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="authenticCount">0</div>
+                    <div class="stat-label">Authentic Documents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="fakeCount">0</div>
+                    <div class="stat-label">Fake Documents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+            
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <ul class="activity-list" id="activityList">
+                    <!-- Activity items will be dynamically added here -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- Verification History -->
+        <section class="verification-history" id="verificationHistory">
+            <div class="section-title">
+                <h2>Verification History</h2>
+                <p>Your previous document verification records</p>
+            </div>
+            
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Document Type</th>
+                        <th>Status</th>
+                        <th>Confidence</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <!-- History records will be dynamically added here -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Verification System -->
+        <section class="verification-system" id="verificationSystem">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <button class="btn back-button" id="backButton">
+                    <i class="fas fa-arrow-left"></i> Back to Document Selection
+                </button>
+            </div>
+            
+            <header>
+                <h1 id="verificationTitle">Document Authenticity Checker</h1>
+                <p class="subtitle" id="verificationSubtitle">Compare real and doubtful documents to detect fakes</p>
+            </header>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-text">Upload Document</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-text">Analyze Document</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-text">Get Results</div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="upload-section">
+                    <h2>Upload Document</h2>
+                    <p id="uploadDescription">Upload the document you want to verify.</p>
+                    
+                    <div class="preview-container">
+                        <div class="preview-title" id="uploadTitle">Document</div>
+                        <div class="upload-area" id="documentUploadArea">
+                            <div class="upload-icon">📄</div>
+                            <h3 id="uploadHeading">Upload Document</h3>
+                            <p>Supported formats: JPG, PNG, PDF</p>
+                            <input type="file" id="documentFileInput" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
+                        </div>
+                        <img id="documentPreview" class="document-preview" alt="Document Preview">
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn" id="analyzeBtn">Analyze Authenticity</button>
+                        <button class="btn btn-outline" id="extractTextBtn">Extract Text</button>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h2>Analysis Results</h2>
+                    <p>Our system analyzes the document to detect inconsistencies and signs of forgery.</p>
+                    
+                    <div class="progress-bar">
+                        <div class="progress" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="analysis-result" id="resultArea">
+                        <h3 class="result-title" id="resultTitle"></h3>
+                        <p id="resultText"></p>
+                        
+                        <div class="result-details">
+                            <h4>Analysis Details:</h4>
+                            <ul id="detailsList"></ul>
+                        </div>
+                        
+                        <div class="ocr-results" id="ocrResults">
+                            <h4>Extracted Text:</h4>
+                            <table class="ocr-table" id="ocrTable">
+                                <thead>
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ocrTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison">
+                        <div class="comparison-item">
+                            <div class="comparison-title">Authentic Document Features</div>
+                            <div class="feature">
+                                <div class="feature-icon">✓</div>
+                                <div>
+                                    <h4>Consistent Fonts</h4>
+                                    <p>Uniform text style and size</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">✓</div>
+                                <div>
+                                    <h4>Proper Seals</h4>
+                                    <p>Official stamps and signatures</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">✓</div>
+                                <div>
+                                    <h4>Correct Layout</h4>
+                                    <p>Proper alignment and spacing</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-item">
+                            <div class="comparison-title">Fake Detection Signs</div>
+                            <div class="feature">
+                                <div class="feature-icon">⚠️</div>
+                                <div>
+                                    <h4>Inconsistent Fonts</h4>
+                                    <p>Different text styles or sizes</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">⚠️</div>
+                                <div>
+                                    <h4>Blurry Elements</h4>
+                                    <p>Low quality or pixelated areas</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">⚠️</div>
+                                <div>
+                                    <h4>Alignment Issues</h4>
+                                    <p>Irregular margins or spacing</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer>
+                <p>Note: This tool provides an analysis based on visual comparison. For official verification, always consult with the respective authorities.</p>
+                <p>© 2023 Advanced Document Verification System</p>
+            </footer>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Application state
+            const state = {
+                currentDocumentType: null,
+                verificationHistory: JSON.parse(localStorage.getItem('verificationHistory')) || [],
+                dashboardStats: JSON.parse(localStorage.getItem('dashboardStats')) || {
+                    totalVerifications: 0,
+                    authenticCount: 0,
+                    fakeCount: 0
+                }
+            };
+
+            // DOM Elements
+            const documentTypeSection = document.getElementById('documentType');
+            const verificationSystem = document.getElementById('verificationSystem');
+            const dashboard = document.getElementById('dashboard');
+            const verificationHistory = document.getElementById('verificationHistory');
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const backButton = document.getElementById('backButton');
+            const documentTypeCards = document.querySelectorAll('.document-type-card');
+            
+            // Dashboard elements
+            const totalVerifications = document.getElementById('totalVerifications');
+            const authenticCount = document.getElementById('authenticCount');
+            const fakeCount = document.getElementById('fakeCount');
+            const successRate = document.getElementById('successRate');
+            const activityList = document.getElementById('activityList');
+            const historyTableBody = document.getElementById('historyTableBody');
+            
+            // Verification system elements
+            const verificationTitle = document.getElementById('verificationTitle');
+            const verificationSubtitle = document.getElementById('verificationSubtitle');
+            const uploadDescription = document.getElementById('uploadDescription');
+            const uploadTitle = document.getElementById('uploadTitle');
+            const uploadHeading = document.getElementById('uploadHeading');
+            const documentUploadArea = document.getElementById('documentUploadArea');
+            const documentFileInput = document.getElementById('documentFileInput');
+            const documentPreview = document.getElementById('documentPreview');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const extractTextBtn = document.getElementById('extractTextBtn');
+            const progressBar = document.getElementById('progressBar');
+            const resultArea = document.getElementById('resultArea');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultText = document.getElementById('resultText');
+            const detailsList = document.getElementById('detailsList');
+            const ocrResults = document.getElementById('ocrResults');
+            const ocrTableBody = document.getElementById('ocrTableBody');
+
+            // Document type configurations
+            const documentConfigs = {
+                aadhaar: {
+                    title: 'Aadhaar Card Authenticity Checker',
+                    subtitle: 'Verify Aadhaar card details and detect fakes',
+                    uploadDescription: 'Upload the Aadhaar card you want to verify.',
+                    uploadTitle: 'Aadhaar Card',
+                    uploadHeading: 'Upload Aadhaar Card',
+                    authenticFeatures: [
+                        'UIDAI logo placement and quality',
+                        'Correct QR code format and data',
+                        'Proper hologram and security features',
+                        'Consistent font and layout'
+                    ],
+                    fakeSigns: [
+                        'Incorrect QR code format',
+                        'Missing or poor quality hologram',
+                        'Inconsistent fonts or alignment',
+                        'Incorrect color scheme'
+                    ]
+                },
+                pan: {
+                    title: 'PAN Card Authenticity Checker',
+                    subtitle: 'Verify PAN card details and detect fakes',
+                    uploadDescription: 'Upload the PAN card you want to verify.',
+                    uploadTitle: 'PAN Card',
+                    uploadHeading: 'Upload PAN Card',
+                    authenticFeatures: [
+                        'Correct Income Tax Department logo',
+                        'Proper 10-digit alphanumeric PAN format',
+                        'Valid signature placement',
+                        'Consistent hologram and security features'
+                    ],
+                    fakeSigns: [
+                        'Incorrect PAN format',
+                        'Missing or poor quality hologram',
+                        'Inconsistent fonts or colors',
+                        'Incorrect logo placement'
+                    ]
+                },
+                marksheet10: {
+                    title: '10th Marksheet Authenticity Checker',
+                    subtitle: 'Verify 10th marksheet details and detect fakes',
+                    uploadDescription: 'Upload the 10th marksheet you want to verify.',
+                    uploadTitle: '10th Marksheet',
+                    uploadHeading: 'Upload 10th Marksheet',
+                    authenticFeatures: [
+                        'Board seal placement and quality',
+                        'Correct signature patterns',
+                        'Proper paper texture and watermark',
+                        'Consistent font usage throughout'
+                    ],
+                    fakeSigns: [
+                        'Inconsistent font styles',
+                        'Blurry or pixelated seals',
+                        'Incorrect board logo',
+                        'Alignment issues in text'
+                    ]
+                },
+                marksheet12: {
+                    title: '12th Marksheet Authenticity Checker',
+                    subtitle: 'Verify 12th marksheet details and detect fakes',
+                    uploadDescription: 'Upload the 12th marksheet you want to verify.',
+                    uploadTitle: '12th Marksheet',
+                    uploadHeading: 'Upload 12th Marksheet',
+                    authenticFeatures: [
+                        'Board seal placement and quality',
+                        'Correct signature patterns',
+                        'Proper paper texture and watermark',
+                        'Consistent font usage throughout'
+                    ],
+                    fakeSigns: [
+                        'Inconsistent font styles',
+                        'Blurry or pixelated seals',
+                        'Incorrect board logo',
+                        'Alignment issues in text'
+                    ]
+                },
+                driving: {
+                    title: 'Driving Licence Authenticity Checker',
+                    subtitle: 'Verify driving licence details and detect fakes',
+                    uploadDescription: 'Upload the driving licence you want to verify.',
+                    uploadTitle: 'Driving Licence',
+                    uploadHeading: 'Upload Driving Licence',
+                    authenticFeatures: [
+                        'Correct RTO seal and signature',
+                        'Proper hologram and security features',
+                        'Valid license number format',
+                        'Consistent layout and typography'
+                    ],
+                    fakeSigns: [
+                        'Incorrect RTO seal',
+                        'Missing or poor quality hologram',
+                        'Invalid license number format',
+                        'Inconsistent fonts or colors'
+                    ]
+                },
+                passport: {
+                    title: 'Passport Authenticity Checker',
+                    subtitle: 'Verify passport details and detect fakes',
+                    uploadDescription: 'Upload the passport you want to verify.',
+                    uploadTitle: 'Passport',
+                    uploadHeading: 'Upload Passport',
+                    authenticFeatures: [
+                        'Correct government emblem',
+                        'Proper MRZ (Machine Readable Zone)',
+                        'Valid security features and holograms',
+                        'Consistent typography and layout'
+                    ],
+                    fakeSigns: [
+                        'Incorrect government emblem',
+                        'Invalid MRZ format',
+                        'Missing security features',
+                        'Inconsistent typography'
+                    ]
+                }
+            };
+
+            // Initialize the application
+            function init() {
+                updateDashboard();
+                updateVerificationHistory();
+                setupEventListeners();
+            }
+
+            // Set up event listeners
+            function setupEventListeners() {
+                // Navigation tabs
+                navTabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const tabId = this.getAttribute('data-tab');
+                        switchTab(tabId);
+                    });
+                });
+
+                // Document type selection
+                documentTypeCards.forEach(card => {
+                    card.addEventListener('click', function() {
+                        const docType = this.getAttribute('data-type');
+                        selectDocumentType(docType);
+                    });
+                });
+
+                // Back button
+                backButton.addEventListener('click', function() {
+                    verificationSystem.style.display = 'none';
+                    documentTypeSection.style.display = 'block';
+                    resetVerificationSystem();
+                });
+
+                // File upload
+                documentUploadArea.addEventListener('click', function() {
+                    documentFileInput.click();
+                });
+
+                documentFileInput.addEventListener('change', function(e) {
+                    handleFileUpload(e);
+                });
+
+                // Analyze button
+                analyzeBtn.addEventListener('click', function() {
+                    analyzeDocument();
+                });
+
+                // Extract text button
+                extractTextBtn.addEventListener('click', function() {
+                    extractTextFromDocument();
+                });
+
+                // Drag and drop functionality
+                setupDragDrop(documentUploadArea, documentFileInput);
+            }
+
+            // Switch between tabs
+            function switchTab(tabId) {
+                // Hide all sections
+                documentTypeSection.style.display = 'none';
+                verificationSystem.style.display = 'none';
+                dashboard.style.display = 'none';
+                verificationHistory.style.display = 'none';
+
+                // Show selected section
+                document.getElementById(tabId).style.display = 'block';
+
+                // Update active tab
+                navTabs.forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.getAttribute('data-tab') === tabId) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+
+            // Select document type and setup verification system
+            function selectDocumentType(docType) {
+                state.currentDocumentType = docType;
+                const config = documentConfigs[docType];
+
+                // Update verification system UI
+                verificationTitle.textContent = config.title;
+                verificationSubtitle.textContent = config.subtitle;
+                uploadDescription.textContent = config.uploadDescription;
+                uploadTitle.textContent = config.uploadTitle;
+                uploadHeading.textContent = config.uploadHeading;
+
+                // Switch to verification system
+                switchTab('verificationSystem');
+            }
+
+            // Handle file upload
+            function handleFileUpload(event) {
+                if (event.target.files.length > 0) {
+                    const file = event.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        documentPreview.src = e.target.result;
+                        documentPreview.style.display = 'block';
+                    };
+                    
+                    if (file.type.match('image.*')) {
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert('Please upload an image file (JPG, PNG)');
+                    }
+                }
+            }
+
+            // Setup drag and drop
+            function setupDragDrop(uploadArea, fileInput) {
+                uploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    uploadArea.style.backgroundColor = '#e9ecef';
+                });
+                
+                uploadArea.addEventListener('dragleave', function() {
+                    uploadArea.style.backgroundColor = '#f8f9fa';
+                });
+                
+                uploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    uploadArea.style.backgroundColor = '#f8f9fa';
+                    
+                    if (e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                        const event = new Event('change');
+                        fileInput.dispatchEvent(event);
+                    }
+                });
+            }
+
+            // Analyze document
+            function analyzeDocument() {
+                if (!documentPreview.src) {
+                    alert('Please upload a document first');
+                    return;
+                }
+                
+                // Reset and show progress
+                progressBar.style.width = '0%';
+                resultArea.style.display = 'none';
+                ocrResults.style.display = 'none';
+                
+                // Simulate analysis progress
+                let progress = 0;
+                const interval = setInterval(function() {
+                    progress += Math.random() * 15;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        showAnalysisResult();
+                    }
+                    progressBar.style.width = progress + '%';
+                }, 300);
+            }
+
+            // Show analysis result
+            function showAnalysisResult() {
+                // For demo purposes, randomly determine if document is authentic or fake
+                // In real implementation, this would be based on actual analysis
+                const isAuthentic = Math.random() > 0.4;
+                const confidence = Math.floor(Math.random() * 30) + 70; // 70-100%
+                
+                if (isAuthentic) {
+                    resultArea.className = 'analysis-result authentic';
+                    resultTitle.innerHTML = '✅ Document Appears Authentic';
+                    resultText.textContent = `Based on our analysis, this document shows strong indicators of authenticity with ${confidence}% confidence.`;
+                    
+                    detailsList.innerHTML = `
+                        <li>Font consistency: Matches genuine document</li>
+                        <li>Seal placement: Verified against original</li>
+                        <li>Security features: Present and correct</li>
+                        <li>Layout alignment: No significant deviations found</li>
+                        <li>Color scheme: Consistent with authentic document</li>
+                    `;
+                    
+                    // Update stats
+                    state.dashboardStats.authenticCount++;
+                } else {
+                    resultArea.className = 'analysis-result fake';
+                    resultTitle.innerHTML = '❌ Suspected Fake Document';
+                    resultText.textContent = `Our analysis has identified significant differences from genuine documents. Confidence: ${confidence}%.`;
+                    
+                    detailsList.innerHTML = `
+                        <li>Font inconsistencies detected in multiple areas</li>
+                        <li>Seal alignment differs from genuine document</li>
+                        <li>Security features appear altered or missing</li>
+                        <li>Text alignment issues detected</li>
+                        <li>Color variations from standard document</li>
+                    `;
+                    
+                    // Update stats
+                    state.dashboardStats.fakeCount++;
+                }
+                
+                // Update verification history
+                state.dashboardStats.totalVerifications++;
+                const verificationRecord = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString('hi-IN'),
+                    type: state.currentDocumentType,
+                    status: isAuthentic ? 'authentic' : 'fake',
+                    confidence: confidence + '%'
+                };
+                
+                state.verificationHistory.unshift(verificationRecord);
+                
+                // Keep only last 10 records for demo
+                if (state.verificationHistory.length > 10) {
+                    state.verificationHistory = state.verificationHistory.slice(0, 10);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('verificationHistory', JSON.stringify(state.verificationHistory));
+                localStorage.setItem('dashboardStats', JSON.stringify(state.dashboardStats));
+                
+                // Update UI
+                resultArea.style.display = 'block';
+                updateDashboard();
+                updateVerificationHistory();
+            }
+
+            // Extract text from document
+            function extractTextFromDocument() {
+                if (!documentPreview.src) {
+                    alert('Please upload a document first');
+                    return;
+                }
+                
+                // For demo purposes, show simulated OCR results
+                // In real implementation, this would use an actual OCR API
+                const documentType = state.currentDocumentType;
+                let extractedData = {};
+                
+                switch(documentType) {
+                    case 'aadhaar':
+                        extractedData = {
+                            'Name': 'राम कुमार शर्मा',
+                            'Aadhaar Number': 'XXXX XXXX XXXX',
+                            'Date of Birth': '15/07/1985',
+                            'Gender': 'पुरुष',
+                            'Address': '123, मुख्य सड़क, नई दिल्ली, दिल्ली - 110001'
+                        };
+                        break;
+                    case 'pan':
+                        extractedData = {
+                            'Name': 'RAM KUMAR SHARMA',
+                            'PAN Number': 'ABCDE1234F',
+                            'Date of Birth': '15/07/1985',
+                            'Father\'s Name': 'SURESH SHARMA'
+                        };
+                        break;
+                    case 'marksheet10':
+                        extractedData = {
+                            'Name': 'राम कुमार शर्मा',
+                            'Roll Number': '123456',
+                            'School': 'केंद्रीय विद्यालय, नई दिल्ली',
+                            'Board': 'केंद्रीय माध्यमिक शिक्षा बोर्ड',
+                            'Year': '2020'
+                        };
+                        break;
+                    case 'marksheet12':
+                        extractedData = {
+                            'Name': 'राम कुमार शर्मा',
+                            'Roll Number': '123456',
+                            'School': 'केंद्रीय विद्यालय, नई दिल्ली',
+                            'Board': 'केंद्रीय माध्यमिक शिक्षा बोर्ड',
+                            'Year': '2022'
+                        };
+                        break;
+                    case 'driving':
+                        extractedData = {
+                            'Name': 'राम कुमार शर्मा',
+                            'License Number': 'DL0420111234567',
+                            'Date of Birth': '15/07/1985',
+                            'Valid Until': '14/07/2035',
+                            'Address': '123, मुख्य सड़क, नई दिल्ली, दिल्ली - 110001'
+                        };
+                        break;
+                    case 'passport':
+                        extractedData = {
+                            'Name': 'RAM KUMAR SHARMA',
+                            'Passport Number': 'A1234567',
+                            'Nationality': 'INDIAN',
+                            'Date of Birth': '15/07/1985',
+                            'Place of Birth': 'NEW DELHI'
+                        };
+                        break;
+                }
+                
+                // Populate OCR table
+                ocrTableBody.innerHTML = '';
+                for (const [key, value] of Object.entries(extractedData)) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${key}</td>
+                        <td>${value}</td>
+                    `;
+                    ocrTableBody.appendChild(row);
+                }
+                
+                // Show OCR results
+                ocrResults.style.display = 'block';
+                resultArea.style.display = 'block';
+            }
+
+            // Reset verification system
+            function resetVerificationSystem() {
+                documentFileInput.value = '';
+                documentPreview.style.display = 'none';
+                documentPreview.src = '';
+                progressBar.style.width = '0%';
+                resultArea.style.display = 'none';
+                ocrResults.style.display = 'none';
+            }
+
+            // Update dashboard
+            function updateDashboard() {
+                const stats = state.dashboardStats;
+                
+                totalVerifications.textContent = stats.totalVerifications;
+                authenticCount.textContent = stats.authenticCount;
+                fakeCount.textContent = stats.fakeCount;
+                
+                const rate = stats.totalVerifications > 0 ? 
+                    Math.round((stats.authenticCount / stats.totalVerifications) * 100) : 0;
+                successRate.textContent = rate + '%';
+                
+                // Update activity list
+                activityList.innerHTML = '';
+                const recentActivities = state.verificationHistory.slice(0, 5);
+                
+                if (recentActivities.length === 0) {
+                    activityList.innerHTML = '<li class="activity-item">No recent activity</li>';
+                } else {
+                    recentActivities.forEach(activity => {
+                        const item = document.createElement('li');
+                        item.className = 'activity-item';
+                        
+                        const icon = activity.status === 'authentic' ? 
+                            '<i class="fas fa-check-circle"></i>' : 
+                            '<i class="fas fa-exclamation-triangle"></i>';
+                        
+                        const statusText = activity.status === 'authentic' ? 
+                            'Authentic' : 'Suspected Fake';
+                        
+                        item.innerHTML = `
+                            <div class="activity-icon" style="color: ${activity.status === 'authentic' ? '#4caf50' : '#f44336'}">
+                                ${icon}
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-title">${documentConfigs[activity.type].title}</div>
+                                <div class="activity-status">Status: ${statusText} (${activity.confidence})</div>
+                                <div class="activity-time">${activity.date}</div>
+                            </div>
+                        `;
+                        
+                        activityList.appendChild(item);
+                    });
+                }
+            }
+
+            // Update verification history
+            function updateVerificationHistory() {
+                historyTableBody.innerHTML = '';
+                
+                if (state.verificationHistory.length === 0) {
+                    historyTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center;">No verification history available</td>
+                        </tr>
+                    `;
+                } else {
+                    state.verificationHistory.forEach(record => {
+                        const row = document.createElement('tr');
+                        const statusClass = record.status === 'authentic' ? 'status-authentic' : 'status-fake';
+                        const statusText = record.status === 'authentic' ? 'Authentic' : 'Suspected Fake';
+                        
+                        row.innerHTML = `
+                            <td>${record.date}</td>
+                            <td>${documentConfigs[record.type].title}</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                            <td>${record.confidence}</td>
+                            <td><button class="btn btn-outline" onclick="viewDetails(${record.id})">View Details</button></td>
+                        `;
+                        
+                        historyTableBody.appendChild(row);
+                    });
+                }
+            }
+
+            // Initialize the application
+            init();
+        });
+
+        // Global function to view details (for history table)
+        function viewDetails(recordId) {
+            alert(`Details for record ${recordId} would be shown here.`);
+        }
+    </script>
+</body>
+</html>
